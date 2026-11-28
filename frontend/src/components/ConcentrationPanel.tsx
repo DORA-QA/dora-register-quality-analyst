@@ -42,7 +42,7 @@ function Breakdown({ title, breakdown }: { title: string; breakdown: Concentrati
  * finding nor change a score. Folded by default.
  */
 export function ConcentrationPanel({ result }: { result: ImportResponse }) {
-  const { t, number } = useI18n();
+  const { t, number, plural } = useI18n();
   const labels = t.concentration;
   const state = result.concentration_state;
   const data: ConcentrationIndicators | null | undefined = result.concentration;
@@ -73,8 +73,7 @@ export function ConcentrationPanel({ result }: { result: ImportResponse }) {
         ) : (
           <>
             <Typography variant="body2">
-              {format(labels.summary, {
-                providers: number(data.providers_count),
+              {format(plural(data.providers_count, labels.summary), {
                 rows: number(data.rows),
                 hhi: number(Math.round(data.hhi)),
               })}
@@ -95,9 +94,7 @@ export function ConcentrationPanel({ result }: { result: ImportResponse }) {
                 >
                   {provider.name ?? provider.code ?? labels.unknown} · {percent(provider.share)}
                   {provider.critical_functions > 0 &&
-                    ` · ${format(labels.criticalFunctions, {
-                      count: number(provider.critical_functions),
-                    })}`}
+                    ` · ${plural(provider.critical_functions, labels.criticalFunctions)}`}
                 </Typography>
               ))}
             </Box>
@@ -105,16 +102,19 @@ export function ConcentrationPanel({ result }: { result: ImportResponse }) {
             <Typography variant="body2" sx={{ mb: 1.5 }}>
               {data.single_provider_critical_functions.length === 0
                 ? labels.noSingleProvider
-                : format(labels.singleProvider, {
-                    count: number(
+                : format(
+                    plural(
                       data.single_provider_critical_functions.length +
                         data.single_provider_not_shown,
+                      labels.singleProvider,
                     ),
-                    list: data.single_provider_critical_functions
-                      .slice(0, TOP)
-                      .map((item) => `${item.function} (${item.provider ?? labels.unknown})`)
-                      .join(', '),
-                  })}
+                    {
+                      list: data.single_provider_critical_functions
+                        .slice(0, TOP)
+                        .map((item) => `${item.function} (${item.provider ?? labels.unknown})`)
+                        .join(', '),
+                    },
+                  )}
             </Typography>
 
             <Box

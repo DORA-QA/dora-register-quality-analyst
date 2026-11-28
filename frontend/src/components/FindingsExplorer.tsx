@@ -29,7 +29,7 @@ type View = 'ALL' | 'REGULATORY' | 'EXPERT';
 
 /** All findings in one list, filterable by severity, category, check, table, row and column. */
 export function FindingsExplorer({ result }: { result: ImportResponse }) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const labels = t.explorer;
   const [filters, setFilters] = useState<FindingFilters>(NO_FILTERS);
 
@@ -152,10 +152,10 @@ export function FindingsExplorer({ result }: { result: ImportResponse }) {
         }}
       >
         <Typography variant="body2" color="text.secondary" role="status" sx={{ mb: 1 }}>
-          {format(labels.count, { shown: shown.length, total: result.messages.length })}
+          {format(plural(shown.length, labels.count), { total: result.messages.length })}
           {view === 'REGULATORY' &&
             expertCount > 0 &&
-            ` · ${format(labels.moreExpert, { count: expertCount })}`}
+            ` · ${plural(expertCount, labels.moreExpert)}`}
         </Typography>
         <ExportDialog
           importId={result.import_id}

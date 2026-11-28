@@ -332,9 +332,13 @@ describe('App', () => {
     const summary = await screen.findByRole('button', { name: /Concentration indicators/ });
     expect(screen.queryByText(/PSEUDO PROVIDER A/)).not.toBeInTheDocument();
     await userEvent.click(summary);
-    expect(screen.getByText(/6 direct provider\(s\) over 17 rows/)).toBeVisible();
+    expect(screen.getByText(/6 direct providers over 17 rows/)).toBeVisible();
     expect(screen.getByText(/PSEUDO PROVIDER A · 47.1 % · 2 critical/)).toBeVisible();
-    expect(screen.getByText(/rest on a single direct provider: F1 \(LEI1\)/)).toBeVisible();
+    expect(
+      screen.getByText(
+        /1 critical or important function rests on a single direct provider: F1 \(LEI1\)/,
+      ),
+    ).toBeVisible();
     expect(screen.getByText('ICT operation management · 35 %')).toBeVisible();
     expect(screen.getByText(/never produce a finding/)).toBeVisible();
   });

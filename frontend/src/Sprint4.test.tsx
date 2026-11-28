@@ -113,7 +113,7 @@ describe('Combined filters (brief §7, §31.1)', () => {
     await choose('Table', 'B_05.01');
     await userEvent.click(screen.getByRole('button', { name: 'Export the findings' }));
     const dialog = screen.getByRole('dialog', { name: 'Export the findings shown' });
-    expect(within(dialog).getByText(/^2 finding\(s\)/)).toBeVisible();
+    expect(within(dialog).getByText(/^2 findings/)).toBeVisible();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Download' }));
 
     const url = new URL(clicked[0]);

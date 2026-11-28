@@ -529,7 +529,7 @@ def _checks_and_overview(client, valid_zip) -> tuple[list[dict], dict]:
 def test_offline_version_leaves_the_gleif_checks_out_and_says_so(client, valid_zip) -> None:
     checks, overview = _checks_and_overview(client, valid_zip)
     assert not [c for c in checks if c["category"] == "gleif"]
-    assert overview["gleif"].startswith("GLEIF checks are not available in this offline version")
+    assert overview["gleif"].startswith("This offline version does not check the LEIs")
 
 
 def test_online_version_runs_and_scores_the_gleif_checks(gleif_settings, valid_zip) -> None:

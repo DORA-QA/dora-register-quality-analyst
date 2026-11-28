@@ -78,7 +78,7 @@ def test_the_filters_of_the_screen_apply(big) -> None:  # noqa: F811
     lines = [json.loads(line) for line in only.text.splitlines()]
     assert lines.pop() == {"record_type": "disclaimer", "text": DISCLAIMER["en"]}
     # Offline version (default of the tests): the absence of the GLEIF checks is written too.
-    assert lines.pop()["text"].startswith("GLEIF checks are not available")
+    assert lines.pop()["text"].startswith("This offline version does not check the LEIs")
     assert lines and all(line["finding_index"] == finding["index"] for line in lines)
     assert all(line["source_row"] == row for line in lines)
     assert set(lines[0]) == set(FIELDS)
