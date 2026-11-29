@@ -3,6 +3,30 @@
 Ce fichier suit le principe de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/).
 La section de la version taguée sert de texte à la release GitHub.
 
+<!-- release:1.0.2 -->
+## [1.0.2] — textes plus clairs · clearer texts
+
+### Français
+
+Les constats et la synthèse « En résumé » ont été réécrits pour se lire plus facilement, en français comme en anglais. **Les contrôles, les sévérités et les scores ne changent pas** : un même registre donne les mêmes constats qu'en 1.0.1.
+
+- Des phrases complètes, le sens d'abord, puis le code : « Dans B_05.01, la colonne B_05.01.0010 contient 1 LEI dont la clé de contrôle n'est pas valide. »
+- Les mots s'accordent avec les nombres : « 1 constat est bloquant », « 3 constats sont bloquants ». Fini les « constat(s) ».
+- Explications, recommandations et conseils d'expert plus directs et plus concrets.
+- Typographie française soignée (espaces insécables avant les deux-points et dans les guillemets).
+- Anglais : plus de guillemets français (par exemple dans PKG-013) ; les décisions propres au projet sont présentées comme « choix des experts du projet » dans les deux langues.
+
+### English
+
+The findings and the "In short" overview have been rewritten to read more easily, in English as in French. **The checks, severities and scores do not change**: the same register gives the same findings as in 1.0.1.
+
+- Complete sentences, meaning first, then the code: "In B_05.01, column B_05.01.0010 contains 1 LEI whose check digits are not valid."
+- Words agree with numbers: "1 finding is blocking", "3 findings are blocking". No more "finding(s)".
+- More direct and concrete explanations, recommendations and expert advice.
+- Careful French typography (non-breaking spaces before colons and inside quotation marks).
+- English: no more French quotation marks (for example in PKG-013); decisions specific to the project are presented as "choice of the project's experts" in both languages.
+<!-- /release:1.0.2 -->
+
 <!-- release:1.0.1 -->
 ## [1.0.1] — correctifs de sécurité · security fixes
 
