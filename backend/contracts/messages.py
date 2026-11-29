@@ -12,9 +12,15 @@ Data files, in ``reference/messages``:
 - ``catalog.json``: what does not depend on the language (severity, type of
   source, codes used by the authorities);
 - ``<language>.json``: the texts of one language.
+
+Agreement with a number, in any text: ``{count:ligne|lignes}`` gives « 1 ligne », « 3 lignes »;
+``{count:!est|sont}`` gives the word alone (« est », « sont »). French puts 0 and 1 in the
+singular, English only 1.
 """
 
 import json
+import re
+import string
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
@@ -29,6 +35,36 @@ CATALOG_DIR = Path(__file__).resolve().parent.parent / "reference" / "messages"
 CATALOG_FILE = "catalog.json"
 DEFAULT_LANGUAGE = "en"
 TEXT_FIELDS = ("message", "explanation", "recommendation", "expert_advice")
+
+
+class _AgreeingFormatter(string.Formatter):
+    """``str.format`` plus agreement with a number: ``{n:ligne|lignes}``, ``{n:!est|sont}``."""
+
+    def __init__(self, language: str) -> None:
+        self.language = language
+
+    def format_field(self, value: object, format_spec: str) -> str:
+        if "|" not in format_spec:
+            return str(super().format_field(value, format_spec))
+        word_only = format_spec.startswith("!")
+        singular, plural = format_spec.lstrip("!").split("|", 1)
+        word = singular if _is_singular(value, self.language) else plural
+        return word if word_only else f"{value} {word}"
+
+
+def _is_singular(value: object, language: str) -> bool:
+    digits = re.sub(r"[\s\u00a0\u202f]", "", str(value))
+    try:
+        number = float(digits.replace(",", "."))
+    except ValueError:
+        return False
+    # French: « 0 constat », « 1,5 jour » ; English: "0 findings", "1 finding".
+    return abs(number) < 2 if language.startswith("fr") else number == 1
+
+
+def fill(template: str, language: str, /, **params: object) -> str:
+    """Fill a text with its parameters, agreeing words with numbers (see the module docstring)."""
+    return _AgreeingFormatter(language).format(template, **params)
 
 
 class Severity(StrEnum):
@@ -308,7 +344,7 @@ def render_fragment(value: object, language: str) -> object:
             return value.code
         key = "member_label" if value.kind == "member" else "field_label"
         template = _lookup("fragments", key, language) or "{label}"
-        return template.format(label=text, code=value.code)
+        return fill(template, language, label=text, code=value.code)
     if isinstance(value, Joined):
         parts = [str(render_fragment(part, language)) for part in value.parts]
         if len(parts) < 2:
@@ -318,13 +354,14 @@ def render_fragment(value: object, language: str) -> object:
     if not isinstance(value, Fragment):
         return value
     template = _lookup("fragments", value.key, language) or value.key
-    return template.format(**{k: render_fragment(v, language) for k, v in value.params.items()})
+    params = {k: render_fragment(v, language) for k, v in value.params.items()}
+    return fill(template, language, **params)
 
 
 def render_text(section: str, key: str, language: str, **params: object) -> str:
     """Write a standalone text (step name, API error) in a language."""
     template = _lookup(section, key, language) or key
-    return template.format(**params)
+    return fill(template, language, **params)
 
 
 def render_message(message: ValidationMessage, language: str = DEFAULT_LANGUAGE) -> RenderedMessage:
@@ -339,7 +376,7 @@ def render_message(message: ValidationMessage, language: str = DEFAULT_LANGUAGE)
         )
         if not value:
             return None
-        return str(value.format(**params) if formatted else value)
+        return str(fill(value, language, **params) if formatted else value)
 
     reference = entry.get("reference")
     details = render_fragment(message.details, language)

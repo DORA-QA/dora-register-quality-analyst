@@ -140,17 +140,17 @@ def test_labels_fall_back_to_the_eba_data_model_then_to_the_code() -> None:
     from contracts.messages import field_label, member_label, render_fragment
 
     # Not in the ITS: the English label of the EBA data model.
-    assert render_fragment(member_label("eba_ZZ:x0"), "fr") == "« Not applicable »"
+    assert render_fragment(member_label("eba_ZZ:x0"), "fr") == "«\u00a0Not applicable\u00a0»"
     assert render_fragment(field_label("B_99.99.9999"), "fr") == "B_99.99.9999"
 
 
 def test_official_labels_cover_the_columns_and_values_used_by_the_eba_rules() -> None:
     from contracts.messages import field_label, member_label, render_fragment
 
-    assert render_fragment(member_label("eba_ZZ:x959"), "fr") == "« Non substituable »"
+    assert render_fragment(member_label("eba_ZZ:x959"), "fr") == "«\u00a0Non substituable\u00a0»"
     assert render_fragment(member_label("eba_ZZ:x959"), "en") == "'Not substitutable'"
     assert render_fragment(field_label("B_07.01.0050"), "fr") == (
-        "« Substituabilité du prestataire tiers de services TIC » (B_07.01.0050)"
+        "«\u00a0Substituabilité du prestataire tiers de services TIC\u00a0» (B_07.01.0050)"
     )
     # B_06.01: renumbered by the corrigendum of 19/09/2025 (ITS 0060 → 0050), as in the taxonomy.
     assert "criticité" in str(render_fragment(field_label("B_06.01.0050"), "fr"))
@@ -164,7 +164,7 @@ def test_corrigendum_of_2025_is_applied_to_the_labels() -> None:
     from contracts.messages import field_label, render_fragment
 
     assert str(render_fragment(field_label("B_05.01.0090"), "fr")).startswith(
-        "« Monnaie du montant déclaré dans la colonne B_05.01.0100 »"
+        "«\u00a0Monnaie du montant déclaré dans la colonne B_05.01.0100\u00a0»"
     )
 
 

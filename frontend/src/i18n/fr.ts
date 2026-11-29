@@ -229,7 +229,10 @@ export const fr: Dictionary = {
   exportDialog: {
     open: 'Exporter les constats',
     title: 'Exporter les constats affichés',
-    scope: "{count} constat(s), avec toutes leurs occurrences, filtres de l'écran appliqués.",
+    scope: {
+      one: "{count} constat, avec toutes ses occurrences, filtres de l'écran appliqués.",
+      other: "{count} constats, avec toutes leurs occurrences, filtres de l'écran appliqués.",
+    },
     warning:
       "Cet export contient des valeurs issues de votre registre. Il est créé sur ce poste et n'est conservé nulle part par l'application.",
     format: 'Format',
@@ -245,16 +248,25 @@ export const fr: Dictionary = {
       'Repères sur la dépendance aux prestataires : ils ne produisent aucun constat et ne changent aucun score.',
     notApplicable: "Sans objet : le registre n'a aucune ligne dans B_02.02.",
     insufficient: 'Calcul impossible : les données de B_02.02 ne suffisent pas.',
-    summary:
-      '{providers} prestataire(s) direct(s) sur {rows} lignes de B_02.02. Indice de Herfindahl-Hirschman : {hhi}.',
+    summary: {
+      one: '{count} prestataire direct sur {rows} lignes de B_02.02. Indice de Herfindahl-Hirschman : {hhi}.',
+      other:
+        '{count} prestataires directs sur {rows} lignes de B_02.02. Indice de Herfindahl-Hirschman : {hhi}.',
+    },
     hhiHelp:
       'De 0 à 10 000 ; 10 000 signifie un seul prestataire. Repères usuels : moins de 1 500, peu concentré ; plus de 2 500, très concentré.',
     mainProviders: 'Principaux prestataires (part des lignes)',
-    criticalFunctions: '{count} fonction(s) critique(s) ou importante(s)',
+    criticalFunctions: {
+      one: '{count} fonction critique ou importante',
+      other: '{count} fonctions critiques ou importantes',
+    },
     noSingleProvider:
       'Aucune fonction critique ou importante ne repose sur un seul prestataire direct.',
-    singleProvider:
-      '{count} fonction(s) critique(s) ou importante(s) reposent sur un seul prestataire direct : {list}.',
+    singleProvider: {
+      one: '{count} fonction critique ou importante repose sur un seul prestataire direct : {list}.',
+      other:
+        '{count} fonctions critiques ou importantes reposent sur un seul prestataire direct : {list}.',
+    },
     byServiceType: 'Par type de service TIC',
     byHeadquarters: 'Par pays du siège du prestataire',
     byProvision: 'Par pays de fourniture du service',
@@ -272,7 +284,10 @@ export const fr: Dictionary = {
     viewAll: 'Tous les constats',
     viewRegulatory: 'Vue réglementaire',
     viewExpert: 'Vue experte',
-    moreExpert: "{count} conseil(s) de l'expert de plus dans la vue experte.",
+    moreExpert: {
+      one: "{count} conseil de l'expert de plus dans la vue experte.",
+      other: "{count} conseils de l'expert de plus dans la vue experte.",
+    },
     expertBanner:
       "Les conseils de l'expert sont plus exigeants que les règles officielles : un conseil n'est jamais une non-conformité réglementaire.",
     all: 'Tous',
@@ -283,7 +298,10 @@ export const fr: Dictionary = {
     row: 'Ligne',
     column: 'Colonne',
     reset: 'Effacer les filtres',
-    count: '{shown} constat(s) affiché(s) sur {total}',
+    count: {
+      one: '{count} constat affiché sur {total}',
+      other: '{count} constats affichés sur {total}',
+    },
     none: 'Aucun constat ne correspond à ces filtres.',
   },
   finding: {

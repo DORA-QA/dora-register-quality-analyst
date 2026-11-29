@@ -197,7 +197,7 @@ def test_import_in_french(client) -> None:
         "(FilingIndicators.csv)."
     )
     assert "B_99.01,true" in finding["recommendation"]
-    assert finding["expert_advice"].startswith("Ce fichier est souvent copié")
+    assert finding["expert_advice"].startswith("Ce fichier est souvent repris")
     assert finding["reference"]["text"].startswith("EBA, ")
 
 

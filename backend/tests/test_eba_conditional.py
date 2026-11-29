@@ -224,7 +224,7 @@ def test_findings_are_major_and_rendered_in_both_languages(code, status) -> None
 def test_codified_finding_reads_with_labels_and_eba_severity() -> None:
     tables = {"B_07.01": frame("B_07.01", {"c0010": "C", "c0020": "P", "c0050": "eba_ZZ:x959"})}
     rendered = render_message(by_rule(run(tables))[("V8825", "DAT-024")], "en")
-    assert "(B_07.01.0060) is empty" in rendered.message
+    assert "(B_07.01.0060) empty although" in rendered.message
     assert "(B_07.01.0050) is 'Not substitutable' or 'Highly complex substitutability'" in (
         rendered.message
     )

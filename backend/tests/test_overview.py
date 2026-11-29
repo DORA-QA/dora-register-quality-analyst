@@ -28,13 +28,18 @@ def test_verdict_follows_the_most_serious_finding() -> None:
     assert build_overview([], counts(blocker=2), None, "fr").verdict == "BLOCKED"
     assert build_overview([], counts(major=1, minor=4), None, "fr").verdict == "CORRECTIONS"
     good = build_overview([], counts(minor=2), None, "fr")
-    assert good.verdict == "GOOD" and "2 point(s) mineur(s)" in good.headline
+    assert good.verdict == "GOOD" and "2 points mineurs" in good.headline
+    one = build_overview([], counts(blocker=1), None, "fr").headline
+    assert one.endswith("1 constat est bloquant.")
+    several = build_overview([], counts(blocker=3), None, "en").headline
+    assert several.endswith("3 findings are blocking.")
     assert build_overview([], counts(), None, "en").headline == "The register is of good quality."
 
 
 def test_figures_never_show_a_missing_score_as_zero() -> None:
     overview = build_overview([], counts(), None, "fr")
-    assert "non évalué" in overview.figures and "Aucun constat." in overview.figures
+    assert "non évalué" in overview.figures
+    assert "ne relève aucun constat." in overview.figures
 
 
 def test_tables_are_named_with_their_official_title_and_ranked() -> None:
@@ -46,11 +51,12 @@ def test_tables_are_named_with_their_official_title_and_ranked() -> None:
     ]
     overview = build_overview(found, counts(major=3, info=1), None, "fr")
     assert overview.tables == (
-        "Les constats se concentrent sur « Évaluation des services TIC » (B_07.01) "
-        "(2 constat(s)) et « Accords contractuels — Informations générales » (B_02.01) "
-        "(1 constat(s))."
+        "Les constats portent surtout sur «\u00a0Évaluation des services TIC\u00a0» (B_07.01) "
+        "(2 constats) et «\u00a0Accords contractuels — Informations générales\u00a0» (B_02.01) "
+        "(1 constat)."
     )
-    assert overview.profiles is not None and overview.profiles.startswith("3 constat(s)")
+    assert overview.profiles is not None
+    assert overview.profiles.startswith("3 constats relèvent des règles officielles")
 
 
 def test_priorities_are_the_three_most_serious_and_widespread_never_info() -> None:
@@ -75,13 +81,13 @@ def test_gleif_sentence_counts_the_problems_by_kind() -> None:
     )
     text = build_overview([], counts(major=2, minor=3), None, "fr", gleif=coverage).gleif
     assert text == (
-        "Vérification GLEIF (copie du 2026-11-08) : 12 LEI vérifiés ; 7 introuvable(s), "
-        "1 non renouvelé(s) et 3 écart(s) de pays, de nom ou de mère avec le GLEIF."
+        "Vérification GLEIF (copie du 2026-11-08)\u00a0: 12 LEI vérifiés, dont 7 introuvables, "
+        "1 non renouvelé et 3 écarts de pays, de nom ou de société mère avec le GLEIF."
     )
     clean = GleifCoverage(available=True, checked=12, copy_date="2026-11-08")
     assert build_overview([], counts(), None, "en", gleif=clean).gleif == (
-        "GLEIF check (copy of 2026-11-08): the 12 LEI checked are found, valid and consistent "
-        "with the register."
+        "GLEIF check (copy of 2026-11-08): 12 LEIs checked, with no discrepancy (present, valid "
+        "and consistent with the register)."
     )
     missing = GleifCoverage(available=False, checked=12, copy_date=None)
     assert "aucune copie" in build_overview([], counts(), None, "fr", gleif=missing).gleif

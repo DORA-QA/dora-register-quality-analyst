@@ -219,7 +219,10 @@ export const en = {
   exportDialog: {
     open: 'Export the findings',
     title: 'Export the findings shown',
-    scope: '{count} finding(s), with every occurrence, the filters of the screen applied.',
+    scope: {
+      one: '{count} finding, with every occurrence, the filters of the screen applied.',
+      other: '{count} findings, with every occurrence, the filters of the screen applied.',
+    },
     warning:
       'This export contains values from your register. It is created on this computer and kept nowhere by the application.',
     format: 'Format',
@@ -235,15 +238,23 @@ export const en = {
       'Reading aids on the dependency on providers: they never produce a finding nor change a score.',
     notApplicable: 'Not applicable: the register has no row in B_02.02.',
     insufficient: 'Could not be calculated: the data of B_02.02 is not sufficient.',
-    summary:
-      '{providers} direct provider(s) over {rows} rows of B_02.02. Herfindahl-Hirschman index: {hhi}.',
+    summary: {
+      one: '{count} direct provider over {rows} rows of B_02.02. Herfindahl-Hirschman index: {hhi}.',
+      other:
+        '{count} direct providers over {rows} rows of B_02.02. Herfindahl-Hirschman index: {hhi}.',
+    },
     hhiHelp:
       'From 0 to 10,000; 10,000 means a single provider. Usual benchmarks: under 1,500 low concentration, over 2,500 high concentration.',
     mainProviders: 'Main providers (share of the rows)',
-    criticalFunctions: '{count} critical or important function(s)',
+    criticalFunctions: {
+      one: '{count} critical or important function',
+      other: '{count} critical or important functions',
+    },
     noSingleProvider: 'No critical or important function rests on a single direct provider.',
-    singleProvider:
-      '{count} critical or important function(s) rest on a single direct provider: {list}.',
+    singleProvider: {
+      one: '{count} critical or important function rests on a single direct provider: {list}.',
+      other: '{count} critical or important functions rest on a single direct provider: {list}.',
+    },
     byServiceType: 'By type of ICT service',
     byHeadquarters: 'By country of the head office of the provider',
     byProvision: 'By country where the service is provided',
@@ -261,7 +272,10 @@ export const en = {
     viewAll: 'All findings',
     viewRegulatory: 'Regulatory view',
     viewExpert: 'Expert view',
-    moreExpert: '{count} more expert advice finding(s) in the expert view.',
+    moreExpert: {
+      one: '{count} more expert advice finding in the expert view.',
+      other: '{count} more expert advice findings in the expert view.',
+    },
     expertBanner:
       'Expert advice is stricter than the official rules: it is never a regulatory non-compliance.',
     all: 'All',
@@ -272,7 +286,7 @@ export const en = {
     row: 'Row',
     column: 'Column',
     reset: 'Clear filters',
-    count: '{shown} of {total} findings shown',
+    count: { one: '{count} of {total} findings shown', other: '{count} of {total} findings shown' },
     none: 'No finding matches these filters.',
   },
   finding: {

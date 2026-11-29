@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 
 import { exportUrl, type ExportOptions } from '../api/imports';
-import { format, useI18n } from '../i18n/context';
+import { useI18n } from '../i18n/context';
 
 /**
  * Export of the findings shown (Sprint 4, lot 3): CSV or JSON Lines, values included unless the
@@ -31,7 +31,7 @@ export function ExportDialog({
   row?: number | null;
   column?: string;
 }) {
-  const { t, language } = useI18n();
+  const { t, language, plural } = useI18n();
   const labels = t.exportDialog;
   const [open, setOpen] = useState(false);
   const [fileFormat, setFileFormat] = useState<ExportOptions['format']>('csv');
@@ -76,7 +76,7 @@ export function ExportDialog({
         <DialogTitle id="export-title">{labels.title}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 2 }}>
-            {format(labels.scope, { count: findings.length })}
+            {plural(findings.length, labels.scope)}
           </Typography>
           <Typography variant="body2" role="note" sx={{ mb: 2, fontWeight: 600 }}>
             {labels.warning}
