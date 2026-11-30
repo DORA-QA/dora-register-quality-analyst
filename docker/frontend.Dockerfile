@@ -2,7 +2,7 @@
 # Build context: repository root (see docker-compose.yml).
 
 # Base images pinned by digest (review S7, read on 30/10); Dependabot proposes the updates.
-FROM node:22-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS build
 
 WORKDIR /app
 
