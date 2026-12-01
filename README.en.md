@@ -3,8 +3,7 @@
 **Local quality analysis of a DORA register of information, before it is submitted to the competent authority.**
 [Français](README.md) · **English** · Website: [dora-qa.github.io](https://dora-qa.github.io/#en)
 
-<!-- Report screenshot: add docs/img/rapport.png then uncomment the next line -->
-<!-- ![DORA QA report on the sample file](docs/img/rapport.png) -->
+![DORA QA report on the sample file](docs/img/rapport-en.png)
 
 DORA QA reads a register of information (Implementing Regulation (EU) 2024/2956, EBA taxonomy 4.0) as an **xBRL-CSV ZIP** package or in its **OneGate XML envelope** (ACPR), then produces a report of findings ranked by severity. Each finding comes with a plain-language explanation, its reference (EBA rule, article of the ITS, ACPR note) and advice on how to fix it.
 
