@@ -4,7 +4,7 @@
 **Français** · [English](README.en.md) · Site : [dora-qa.github.io](https://dora-qa.github.io)
 
 <!-- Capture du rapport : déposer docs/img/rapport.png puis décommenter la ligne suivante -->
-![Rapport DORA QA sur le fichier d'exemple](docs/img/rapport.png)
+![Rapport DORA QA sur le fichier d'exemple](docs/img/rapport-fr.png)
 
 DORA QA lit un registre d'information (règlement d'exécution (UE) 2024/2956, taxonomie EBA 4.0) au format **ZIP xBRL-CSV** ou dans son **enveloppe XML OneGate** (ACPR), puis produit un rapport de constats classés par gravité, avec pour chacun une explication en clair, sa référence (règle EBA, article de l'ITS, note de l'ACPR) et un conseil pour le corriger.
 
