@@ -2,7 +2,7 @@
 # Build context: repository root (see docker-compose.yml).
 
 # Base image pinned by digest (review S7, read on 30/10); Dependabot proposes the updates.
-FROM python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 # uv is the dependency manager of the backend (pinned for reproducible builds).
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /bin/uv
