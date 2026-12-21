@@ -23,7 +23,6 @@ The dependencies shipped in the ZIPs are updated. **The checks, severities and s
 - `fastapi` 0.168.3, `polars` 2.2.0, `vite` 8.4.4 and other minor updates.
 <!-- /release:1.0.3 -->
 
-
 <!-- release:1.0.2 -->
 ## [1.0.2] — textes plus clairs · clearer texts
 
