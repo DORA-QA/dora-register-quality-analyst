@@ -6,11 +6,20 @@ name: Release
 # - pull request touching the build: Windows only, to check that it still builds and starts;
 # - manual run: every ZIP, downloadable from the run page (Artifacts) for 14 days;
 #   each ZIP is uploaded as is (archive: false): one download, one ZIP to extract;
-# - tag vX.Y.Z: every ZIP, SHA-256 sums and SBOM published as a GitHub release.
+# - tag vX.Y.Z: every ZIP, SHA-256 sums and SBOM published as a GitHub release;
+# - manual run with a version (e.g. 1.0.4), from the Actions tab: same as a tag, without having
+#   to create the tag first. The draft release targets the commit of the run; GitHub creates the
+#   tag vX.Y.Z when the draft is published (releases are immutable once published).
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.0.4 (empty: build the ZIPs only, no release)"
+        required: false
+        type: string
+        default: ""
   pull_request:
     paths:
       - "portable/**"
@@ -22,6 +31,10 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # vX.Y.Z of the release being prepared, empty when the run only builds.
+  RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (github.event_name == 'workflow_dispatch' && inputs.version != '' && format('v{0}', inputs.version)) || '' }}
 
 jobs:
   build:
@@ -139,7 +152,8 @@ jobs:
     name: Release files
     if: >-
       ${{ !cancelled() && needs.build.result == 'success' &&
-      (needs.sources.result == 'success' || (needs.sources.result == 'skipped' && !startsWith(github.ref, 'refs/tags/v'))) }}
+      (needs.sources.result == 'success' || (needs.sources.result == 'skipped' &&
+      !(startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.version != '')))) }}
     needs: [build, sources]
     runs-on: ubuntu-latest
     permissions:
@@ -147,10 +161,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Tag matches the application version, release notes from CHANGELOG.md
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.RELEASE_TAG != ''
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME#v}"
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version $RELEASE_TAG is not of the form X.Y.Z"; exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::A release is made from main only, not from $GITHUB_REF_NAME"; exit 1
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" > /dev/null; then
+              echo "::error::Tag $RELEASE_TAG already exists"; exit 1
+            fi
+          fi
+          tag="${RELEASE_TAG#v}"
           app=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' backend/api/config.py)
           if [ "$tag" != "$app" ]; then
             echo "::error::Tag v$tag does not match APP_VERSION $app (backend/api/config.py)"; exit 1
@@ -183,16 +208,18 @@ jobs:
         with:
           path: .
           format: spdx-json
-          output-file: release/dora-qa-${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'check' }}.spdx.json
+          output-file: release/dora-qa-${{ env.RELEASE_TAG || 'check' }}.spdx.json
           upload-artifact: false
       - name: SHA-256 sums
         working-directory: release
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.RELEASE_TAG != ''
         with:
           draft: true
-          name: DORA QA ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: DORA QA ${{ env.RELEASE_TAG }}
           body_path: ${{ runner.temp }}/notes.md
           generate_release_notes: true
           files: release/*
