@@ -3,6 +3,27 @@
 Ce fichier suit le principe de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/).
 La section de la version taguée sert de texte à la release GitHub.
 
+<!-- release:1.0.3 -->
+## [1.0.3] — mises à jour de sécurité · security updates
+
+### Français
+
+Les dépendances livrées dans les ZIP sont mises à jour. **Les contrôles, les sévérités et les scores ne changent pas** : un même registre donne les mêmes constats qu'en 1.0.2.
+
+- `lxml` 6.2.1 : correctifs de sécurité (GHSA-59qx-3jjv-x996, GHSA-23p9-v872-36p9). Un fichier XML piégé pouvait faire planter la lecture d'un registre.
+- `python-multipart` 0.0.36 : lecture des fichiers déposés plus stricte.
+- `fastapi` 0.168.3, `polars` 2.2.0, `vite` 8.4.4 et autres mises à jour mineures.
+
+### English
+
+The dependencies shipped in the ZIPs are updated. **The checks, severities and scores do not change**: the same register gives the same findings as in 1.0.2.
+
+- `lxml` 6.2.1: security fixes (GHSA-59qx-3jjv-x996, GHSA-23p9-v872-36p9). A crafted XML file could crash the reading of a register.
+- `python-multipart` 0.0.36: stricter reading of uploaded files.
+- `fastapi` 0.168.3, `polars` 2.2.0, `vite` 8.4.4 and other minor updates.
+<!-- /release:1.0.3 -->
+
+
 <!-- release:1.0.2 -->
 ## [1.0.2] — textes plus clairs · clearer texts
 
