@@ -213,8 +213,20 @@ jobs:
       - name: SHA-256 sums
         working-directory: release
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v3
+      - name: Release already published? (publishing a draft creates its tag, which runs this workflow again)
+        id: published
         if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          draft=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then
+            echo "::notice::Release $RELEASE_TAG is already published (immutable): nothing to upload"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: softprops/action-gh-release@v3
+        if: env.RELEASE_TAG != '' && steps.published.outputs.done != 'true'
         with:
           draft: true
           tag_name: ${{ env.RELEASE_TAG }}
