@@ -51,7 +51,11 @@ jobs:
           set -euo pipefail
           py=python; command -v python > /dev/null || py=python3
           mkdir -p "$RUNNER_TEMP/zip"
-          unzip -q dist-portable/DORA-QA-*.zip -d "$RUNNER_TEMP/zip"
+          if command -v unzip > /dev/null; then
+            unzip -q dist-portable/DORA-QA-*.zip -d "$RUNNER_TEMP/zip"
+          else
+            $py -m zipfile -e dist-portable/DORA-QA-*.zip "$RUNNER_TEMP/zip"
+          fi
           exe="$RUNNER_TEMP/zip/DORA-QA/DORA-QA"
           [ -f "$exe.exe" ] && exe="$exe.exe"
           DORA_QA_NO_BROWSER=1 "$exe" > "$RUNNER_TEMP/app.log" 2>&1 &
