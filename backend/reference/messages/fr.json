@@ -29,7 +29,7 @@
       "message": "Le fichier XML contient une déclaration interdite (DOCTYPE).",
       "explanation": "Cette déclaration n'a aucune utilité dans une remise et peut servir à une attaque informatique. Par sécurité, le fichier n'est pas traité.",
       "recommendation": "Supprimez la ligne qui commence par <!DOCTYPE, ou générez de nouveau l'enveloppe.",
-      "expert_advice": "Certains éditeurs ou convertisseurs XML généralistes ajoutent un DOCTYPE d'eux-mêmes. Générez l'enveloppe à partir d'un modèle simple, limité aux éléments décrits par l'ACPR."
+      "expert_advice": "Certains éditeurs ou convertisseurs XML généralistes ajoutent un DOCTYPE d'eux-mêmes. Générez l'enveloppe à partir d'un modèle simple, limité aux éléments décrits par la documentation technique OneGate."
     },
     "XML-004": {
       "message": "L'enveloppe XML ne respecte pas la structure attendue.",
@@ -39,9 +39,9 @@
     },
     "ENV-001": {
       "message": "Ce fichier XML n'est pas une enveloppe de remise OneGate : son premier élément est {root}.",
-      "explanation": "L'outil ne lit que l'enveloppe du portail OneGate de l'ACPR, qui commence par l'élément XbrlDelivery.",
+      "explanation": "L'outil lit deux formats : le ZIP du registre (format xBRL-CSV de l'EBA), et l'enveloppe de remise OneGate qui le contient, qui commence par l'élément XbrlDelivery.",
       "recommendation": "Déposez une enveloppe OneGate, ou directement le ZIP du registre.",
-      "expert_advice": "Si votre autorité n'est pas l'ACPR, déposez directement le ZIP : son contenu est contrôlé de la même façon. L'enveloppe ne sert qu'à le transporter vers OneGate."
+      "expert_advice": "Si votre autorité n'utilise pas OneGate, déposez directement le ZIP : son contenu est contrôlé de la même façon. L'enveloppe ne sert qu'à le transporter vers le portail OneGate, celui de l'ACPR par exemple."
     },
     "ENV-002": {
       "message": "L'enveloppe contient {count:registre|registres}, mais l'outil n'en analyse qu'un à la fois.",
@@ -63,7 +63,7 @@
     },
     "ENV-005": {
       "message": "L'enveloppe est adressée à « {value} » au lieu de « BDF ».",
-      "explanation": "Sur le portail OneGate, le destinataire (élément <To>) est toujours BDF, la Banque de France. Ce contrôle ne concerne que les registres remis à l'ACPR.",
+      "explanation": "Pour une remise à l'ACPR, le destinataire de l'enveloppe (élément <To>) est toujours BDF, la Banque de France. Ce contrôle ne concerne que les registres remis à l'ACPR.",
       "recommendation": "Indiquez BDF dans l'élément <To>.",
       "expert_advice": "Copiez le bloc Administration depuis l'exemple de la note technique de l'ACPR plutôt que de le saisir : ses valeurs sont fixes, et la casse compte."
     },
@@ -75,7 +75,7 @@
     },
     "ENV-007": {
       "message": "L'enveloppe n'indique pas que cette remise remplace la précédente : l'attribut action=\"replace\" manque.",
-      "explanation": "L'ACPR exige cet attribut sur l'élément <Report>. Sans lui, une remise corrective risque de ne pas remplacer la précédente.",
+      "explanation": "L'enveloppe OneGate attend cet attribut sur l'élément <Report>, et l'ACPR l'exige. Sans lui, une remise corrective risque de ne pas remplacer la précédente.",
       "recommendation": "Ajoutez action=\"replace\" à l'élément <Report>.",
       "expert_advice": "Cet attribut se perd facilement quand un script reconstruit l'enveloppe. Vérifiez-le après chaque modification."
     },
@@ -89,13 +89,13 @@
       "message": "Le LEI de l'expéditeur de l'enveloppe n'est pas celui de l'entité déclarée dans le registre.",
       "explanation": "L'expéditeur (élément <From>) et l'entité déclarée dans le registre (fichier parameters.csv) doivent être la même entité.",
       "recommendation": "Indiquez dans <From> le LEI de l'entité déclarée dans parameters.csv.",
-      "expert_advice": "Vérifiez d'abord si une entité remet l'enveloppe pour le compte d'une autre, par exemple une maison mère pour une filiale : dans ce cas, faites confirmer par l'ACPR le LEI attendu dans <From>. Sinon, il s'agit le plus souvent d'un package repris d'une autre entité du groupe."
+      "expert_advice": "Vérifiez d'abord si une entité remet l'enveloppe pour le compte d'une autre, par exemple une maison mère pour une filiale : dans ce cas, faites confirmer par votre autorité le LEI attendu dans <From>. Sinon, il s'agit le plus souvent d'un package repris d'une autre entité du groupe."
     },
     "ENV-010": {
       "message": "L'enveloppe ne contient aucune déclaration : l'élément XbrlDeclarationReport manque.",
       "explanation": "Dans une enveloppe OneGate, le registre est placé dans un élément XbrlDeclarationReport. Sans lui, il n'y a rien à remettre.",
-      "recommendation": "Générez de nouveau l'enveloppe en suivant la structure de la note technique de l'ACPR.",
-      "expert_advice": "Repartez de l'exemple de la note technique de l'ACPR. Attention, la casse du nom de l'élément compte."
+      "recommendation": "Générez de nouveau l'enveloppe en suivant la structure décrite par la documentation technique OneGate.",
+      "expert_advice": "Repartez de l'exemple de la documentation technique OneGate. Attention, la casse du nom de l'élément compte."
     },
     "ZIP-001": {
       "message": "L'archive ZIP ne peut pas être ouverte.",
@@ -275,7 +275,7 @@
       "message": "Le périmètre du nom du package ({name_scope}) n'est pas celui de l'entityID de parameters.csv ({param_scope}).",
       "explanation": "Un package est soit individuel (IND), soit consolidé (CON), et doit l'indiquer de la même façon dans son nom et dans parameters.csv. Comme pour le LEI, l'EBA rejette un écart (règle 714).",
       "recommendation": "Mettez en accord le nom du package et le paramètre entityID.",
-      "expert_advice": "Un écart de périmètre entre le nom du package et l'entityID est rejeté en 714 : l'ACPR refuse tout entityID qui ne correspond pas au nom du fichier, et c'est l'entityID qui porte le périmètre (rs:LEI.CON ou rs:LEI.IND). Déterminez d'abord la nature du registre : CON s'il est tenu au niveau consolidé ou sous-consolidé, IND pour une entité seule. Mettez ensuite le nom et l'entityID en accord."
+      "expert_advice": "Un écart de périmètre entre le nom du package et l'entityID est rejeté en 714 : un entityID qui ne correspond pas au nom du fichier est refusé (l'ACPR le refuse, par exemple), et c'est l'entityID qui porte le périmètre (rs:LEI.CON ou rs:LEI.IND). Déterminez d'abord la nature du registre : CON s'il est tenu au niveau consolidé ou sous-consolidé, IND pour une entité seule. Mettez ensuite le nom et l'entityID en accord."
     },
     "CSV-001": {
       "message": "Le fichier {file} n'est pas encodé en UTF-8.",
@@ -309,13 +309,13 @@
     },
     "CSV-006": {
       "message": "Dans le fichier {file}, la ligne d'en-têtes contient une colonne sans nom.",
-      "explanation": "Chaque colonne est identifiée par un code, par exemple c0010. Une cellule d'en-tête vide crée une colonne en trop, sans nom, que l'outil ne peut rattacher à aucun modèle. Le tableau n'est pas chargé, et la remise serait rejetée (règle 801 : l'ACPR et l'EBA rejettent une cellule d'en-tête vide).",
+      "explanation": "Chaque colonne est identifiée par un code, par exemple c0010. Une cellule d'en-tête vide crée une colonne en trop, sans nom, que l'outil ne peut rattacher à aucun modèle. Le tableau n'est pas chargé, et la remise serait rejetée (règle 801 : l'EBA rejette une cellule d'en-tête vide, et l'ACPR aussi).",
       "recommendation": "Dans la ligne d'en-têtes, supprimez la colonne sans nom ou donnez-lui son code.",
       "expert_advice": "C'est presque toujours une virgule en trop à la fin de la ligne d'en-têtes, ou une colonne vide oubliée dans le tableur avant l'export. Une colonne au nom inconnu (DAT-001) et une colonne du modèle absente (DAT-030) sont des cas différents."
     },
     "CSV-007": {
       "message": "Dans le fichier {file}, la ligne d'en-têtes contient plusieurs fois la même colonne ({columns}).",
-      "explanation": "Chaque colonne du modèle ne doit apparaître qu'une fois. Une colonne répétée est une colonne en trop : l'outil ne sait pas laquelle lire. Le tableau n'est pas chargé, et la remise serait rejetée (règle 801 : l'ACPR rejette une colonne en trop dans la ligne d'en-têtes).",
+      "explanation": "Chaque colonne du modèle ne doit apparaître qu'une fois. Une colonne répétée est une colonne en trop : l'outil ne sait pas laquelle lire. Le tableau n'est pas chargé, et la remise serait rejetée (règle 801 : une colonne en trop dans la ligne d'en-têtes est rejetée, par l'ACPR par exemple).",
       "recommendation": "Gardez une seule colonne par code listé, et supprimez les doublons avec leurs valeurs.",
       "expert_advice": "Un doublon vient en général d'une colonne copiée à la main dans le tableur, ou d'un code mal saisi qui reprend celui de la colonne voisine. Avant de supprimer l'une des deux, vérifiez que la colonne conservée contient les bonnes valeurs."
     },
@@ -357,13 +357,13 @@
     },
     "ENV-011": {
       "message": "Le portail OneGate ne reconnaîtra pas cette enveloppe : son espace de noms est absent ou faux (valeur trouvée : « {value} »).",
-      "explanation": "L'ACPR exige que l'élément <XbrlDeclarationReport> porte l'espace de noms http://www.onegate.eu/2010-01-01 : c'est ce qui permet au portail d'identifier la remise.",
+      "explanation": "Le portail OneGate exige que l'élément <XbrlDeclarationReport> porte l'espace de noms http://www.onegate.eu/2010-01-01 : c'est ce qui permet au portail d'identifier la remise.",
       "recommendation": "Déclarez xmlns=\"http://www.onegate.eu/2010-01-01\" sur l'élément <XbrlDeclarationReport>.",
       "expert_advice": "L'espace de noms se perd facilement quand un script ou un éditeur XML reconstruit l'enveloppe. Comparez la vôtre à une remise déjà acceptée par le portail."
     },
     "PKG-022": {
       "message": "Dans FilingIndicators.csv, le tableau {template} est marqué « {value} » au lieu de « true ».",
-      "explanation": "L'EBA accepte 1 à la place de true, mais l'ACPR n'accepte que true et rejette sinon la remise (erreur 808).",
+      "explanation": "L'EBA accepte 1 à la place de true, mais un portail peut n'accepter que true : l'ACPR rejette toute autre valeur (erreur 808).",
       "recommendation": "Remplacez « {value} » par « true » (ou « false »), en gardant la même forme sur toutes les lignes.",
       "expert_advice": "Mélanger les deux formes rend le fichier plus difficile à relire et à comparer d'une année sur l'autre."
     },
@@ -461,7 +461,7 @@
       "message": "{count:fichier de métadonnées macOS ignoré|fichiers de métadonnées macOS ignorés} : {files}.",
       "explanation": "L'archive contient des fichiers ajoutés automatiquement par macOS (dossier __MACOSX, fichiers ._*, .DS_Store). Ils ne font pas partie du package : l'outil les ignore, et ils n'ont aucun effet sur l'analyse.",
       "recommendation": "Rien à faire pour l'analyse. Pour la remise, préférez une archive produite sans ces fichiers.",
-      "expert_advice": "Le portail du régulateur n'a pas confirmé s'il accepte ces fichiers (question posée à l'ACPR). Par prudence, générez de nouveau l'archive sans eux avant la remise."
+      "expert_advice": "Il n'est pas confirmé que les portails des autorités acceptent ces fichiers (question posée à l'ACPR). Par prudence, générez de nouveau l'archive sans eux avant la remise."
     },
     "PKG-025": {
       "message": "Dans l'archive, {count:chemin est écrit|chemins sont écrits} avec « \\ » au lieu de « / » : {files}.",
@@ -561,13 +561,13 @@
     },
     "PKG-026": {
       "message": "Le fichier {file} n'est pas analysé.",
-      "explanation": "L'EBA accepte ce fichier de notes de bas de page et l'ignore ; l'outil fait de même. L'ACPR ne le cite pas parmi les fichiers admis, et sa position n'est pas encore confirmée.",
-      "recommendation": "Rien à faire pour l'analyse. Pour une remise à l'ACPR, retirez ce fichier par prudence.",
+      "explanation": "L'EBA accepte ce fichier de notes de bas de page et l'ignore ; l'outil fait de même. Une autorité peut ne pas l'admettre : l'ACPR ne le cite pas parmi les fichiers admis, et sa position n'est pas encore confirmée.",
+      "recommendation": "Rien à faire pour l'analyse. Si le portail de votre autorité ne cite pas ce fichier parmi ceux qu'il admet (l'ACPR ne le cite pas), retirez-le avant la remise, par prudence.",
       "expert_advice": "Son contenu n'a aucun effet sur le résultat. Si l'ACPR confirme qu'elle le refuse, ce constat deviendra bloquant."
     },
     "DAT-030": {
       "message": "Dans {table}, {count:colonne du schéma manque|colonnes du schéma manquent} dans l'en-tête.",
-      "explanation": "Toutes les colonnes du schéma du tableau doivent figurer dans l'en-tête du fichier, y compris les colonnes facultatives, laissées vides. C'est la lecture de l'ACPR (note du 27/08/2025, p. 6-7 : une colonne en moins entraîne le rejet 801) et des Filing Rules v5.9 (p. 64, règle 2). L'EBA (observations d'avril 2025, p. 26) accepterait un fichier auquel il manque une colonne : DORA QA suit l'ACPR, par choix du projet.",
+      "explanation": "Toutes les colonnes du schéma du tableau doivent figurer dans l'en-tête du fichier, y compris les colonnes facultatives, laissées vides. C'est la lecture de l'ACPR (note du 27/08/2025, p. 6-7 : une colonne en moins entraîne le rejet 801) et des Filing Rules v5.9 (p. 64, règle 2). L'EBA (observations d'avril 2025, p. 26) accepterait un fichier auquel il manque une colonne. Choix des experts du projet : DORA QA applique la lecture la plus stricte, celle de l'ACPR.",
       "recommendation": "Ajoutez les colonnes manquantes à l'en-tête, avec une valeur vide sur chaque ligne si la donnée est facultative.",
       "expert_advice": "Le traitement automatique des remises par le régulateur suppose un schéma complet, sans trou. Exportez de nouveau le tableau depuis le modèle de l'EBA, plutôt que d'ajouter les colonnes à la main."
     },
@@ -579,7 +579,7 @@
     },
     "DAT-032": {
       "message": "Dans {table}, {count:ligne laisse|lignes laissent} vide le champ obligatoire {column}.",
-      "explanation": "Ce champ est obligatoire sur chaque ligne du tableau : il est non nullable dans le modèle de données de l'EBA, et la taxonomie le déclare obligatoire. Aucune règle active de l'EBA ne le contrôle, mais l'ACPR rejette un champ non nullable laissé vide (code v888*_m).",
+      "explanation": "Ce champ est obligatoire sur chaque ligne du tableau : il est non nullable dans le modèle de données de l'EBA, et la taxonomie le déclare obligatoire. Aucune règle active de l'EBA ne le contrôle, mais un portail peut le rejeter : l'ACPR rejette un champ non nullable laissé vide (code v888*_m).",
       "recommendation": "Renseignez ce champ sur les lignes listées dans « Où ».",
       "expert_advice": "B_04.01.0030 (nature de l'entité qui utilise le service) conditionne B_04.01.0040 : sans lui, impossible de savoir si un code de succursale est attendu. B_07.01.0090 (possibilité de réintégrer le service) fait partie de l'évaluation du service par l'entité : une valeur de la liste doit toujours être choisie. Les autres champs obligatoires sont contrôlés par les règles conditionnelles de l'EBA (DAT-023)."
     },
