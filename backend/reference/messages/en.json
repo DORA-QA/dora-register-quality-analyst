@@ -29,7 +29,7 @@
       "message": "The XML file contains a forbidden declaration (DOCTYPE).",
       "explanation": "This declaration has no use in a filing and can be used in a cyber attack. For safety, the file is not processed.",
       "recommendation": "Remove the line that starts with <!DOCTYPE, or generate the envelope again.",
-      "expert_advice": "Some generic XML editors or converters add a DOCTYPE on their own. Generate the envelope from a plain template limited to the elements described by the ACPR."
+      "expert_advice": "Some generic XML editors or converters add a DOCTYPE on their own. Generate the envelope from a plain template limited to the elements described in the OneGate technical documentation."
     },
     "XML-004": {
       "message": "The XML envelope does not follow the expected structure.",
@@ -39,9 +39,9 @@
     },
     "ENV-001": {
       "message": "This XML file is not a OneGate filing envelope: its first element is {root}.",
-      "explanation": "The tool only reads the envelope of the ACPR's OneGate portal, which starts with the XbrlDelivery element.",
+      "explanation": "The tool reads two formats: the ZIP of the register (xBRL-CSV format of the EBA), and the OneGate filing envelope that contains it, which starts with the XbrlDelivery element.",
       "recommendation": "Deposit a OneGate envelope, or the ZIP of the register directly.",
-      "expert_advice": "If your authority is not the ACPR, deposit the ZIP directly: its content is checked in the same way. The envelope only serves to carry it to OneGate."
+      "expert_advice": "If your authority does not use OneGate, deposit the ZIP directly: its content is checked in the same way. The envelope only serves to carry it to the OneGate portal, used by the ACPR for example."
     },
     "ENV-002": {
       "message": "The envelope contains {count:register|registers}, but the tool analyses only one at a time.",
@@ -63,7 +63,7 @@
     },
     "ENV-005": {
       "message": "The envelope is addressed to '{value}' instead of 'BDF'.",
-      "explanation": "On the OneGate portal, the recipient (<To> element) is always BDF, the Banque de France. This check only concerns registers filed with the ACPR.",
+      "explanation": "For a filing to the ACPR, the recipient of the envelope (<To> element) is always BDF, the Banque de France. This check only concerns registers filed with the ACPR.",
       "recommendation": "Enter BDF in the <To> element.",
       "expert_advice": "Copy the Administration block from the example in the ACPR technical note rather than typing it: its values are fixed, and case matters."
     },
@@ -75,7 +75,7 @@
     },
     "ENV-007": {
       "message": "The envelope does not say that this filing replaces the previous one: the action=\"replace\" attribute is missing.",
-      "explanation": "The ACPR requires this attribute on the <Report> element. Without it, a corrective filing may not replace the previous one.",
+      "explanation": "The OneGate envelope expects this attribute on the <Report> element, and the ACPR requires it. Without it, a corrective filing may not replace the previous one.",
       "recommendation": "Add action=\"replace\" to the <Report> element.",
       "expert_advice": "This attribute is easily lost when a script rebuilds the envelope. Check it after every change."
     },
@@ -89,13 +89,13 @@
       "message": "The LEI of the sender of the envelope is not that of the entity reported in the register.",
       "explanation": "The sender (<From> element) and the entity reported in the register (parameters.csv file) must be the same entity.",
       "recommendation": "Enter in <From> the LEI of the entity reported in parameters.csv.",
-      "expert_advice": "First check whether one entity files the envelope on behalf of another, for example a parent company for a subsidiary: in that case, ask the ACPR to confirm which LEI is expected in <From>. Otherwise, it is usually a package taken from another entity of the group."
+      "expert_advice": "First check whether one entity files the envelope on behalf of another, for example a parent company for a subsidiary: in that case, ask your authority to confirm which LEI is expected in <From>. Otherwise, it is usually a package taken from another entity of the group."
     },
     "ENV-010": {
       "message": "The envelope contains no declaration: the XbrlDeclarationReport element is missing.",
       "explanation": "In a OneGate envelope, the register is placed in an XbrlDeclarationReport element. Without it, there is nothing to file.",
-      "recommendation": "Generate the envelope again following the structure of the ACPR technical note.",
-      "expert_advice": "Start again from the example in the ACPR technical note. Note that the case of the element name matters."
+      "recommendation": "Generate the envelope again following the structure described in the OneGate technical documentation.",
+      "expert_advice": "Start again from the example in the OneGate technical documentation. Note that the case of the element name matters."
     },
     "ZIP-001": {
       "message": "The ZIP archive cannot be opened.",
@@ -275,7 +275,7 @@
       "message": "The scope in the package name ({name_scope}) is not the one in the entityID of parameters.csv ({param_scope}).",
       "explanation": "A package is either individual (IND) or consolidated (CON), and must say so in the same way in its name and in parameters.csv. As with the LEI, the EBA rejects a mismatch (rule 714).",
       "recommendation": "Bring the package name and the entityID parameter into line.",
-      "expert_advice": "A scope mismatch between the package name and the entityID is rejected with rule 714: the ACPR refuses any entityID that does not match the file name, and the entityID is what carries the scope (rs:LEI.CON or rs:LEI.IND). First decide what the register is: CON if it is maintained at consolidated or sub-consolidated level, IND for a single entity. Then bring the name and the entityID into line."
+      "expert_advice": "A scope mismatch between the package name and the entityID is rejected with rule 714: an entityID that does not match the file name is refused (the ACPR refuses it, for example), and the entityID is what carries the scope (rs:LEI.CON or rs:LEI.IND). First decide what the register is: CON if it is maintained at consolidated or sub-consolidated level, IND for a single entity. Then bring the name and the entityID into line."
     },
     "CSV-001": {
       "message": "File {file} is not encoded in UTF-8.",
@@ -309,13 +309,13 @@
     },
     "CSV-006": {
       "message": "In file {file}, the header row contains a column without a name.",
-      "explanation": "Each column is identified by a code, such as c0010. An empty header cell creates an extra, unnamed column that the tool cannot match to any template. The table is not loaded, and the filing would be rejected (rule 801: the ACPR and the EBA reject an empty header cell).",
+      "explanation": "Each column is identified by a code, such as c0010. An empty header cell creates an extra, unnamed column that the tool cannot match to any template. The table is not loaded, and the filing would be rejected (rule 801: the EBA rejects an empty header cell, and so does the ACPR).",
       "recommendation": "In the header row, remove the unnamed column or give it its code.",
       "expert_advice": "It is almost always a trailing comma at the end of the header row, or an empty column left in the spreadsheet before export. A column with an unknown name (DAT-001) and a missing template column (DAT-030) are different cases."
     },
     "CSV-007": {
       "message": "In file {file}, the header row contains the same column more than once ({columns}).",
-      "explanation": "Each template column must appear only once. A repeated column is an extra column: the tool cannot tell which one to read. The table is not loaded, and the filing would be rejected (rule 801: the ACPR rejects an extra column in the header row).",
+      "explanation": "Each template column must appear only once. A repeated column is an extra column: the tool cannot tell which one to read. The table is not loaded, and the filing would be rejected (rule 801: an extra column in the header row is rejected, by the ACPR for example).",
       "recommendation": "Keep one column per listed code, and remove the duplicates together with their values.",
       "expert_advice": "A duplicate usually comes from a column copied by hand in the spreadsheet, or from a mistyped code that repeats the neighbouring one. Before removing either of them, check that the column you keep holds the right values."
     },
@@ -357,13 +357,13 @@
     },
     "ENV-011": {
       "message": "The OneGate portal will not recognise this envelope: its namespace is missing or wrong (value found: \"{value}\").",
-      "explanation": "The ACPR requires the <XbrlDeclarationReport> element to carry the namespace http://www.onegate.eu/2010-01-01: this is how the portal identifies the filing.",
+      "explanation": "The OneGate portal requires the <XbrlDeclarationReport> element to carry the namespace http://www.onegate.eu/2010-01-01: this is how the portal identifies the filing.",
       "recommendation": "Declare xmlns=\"http://www.onegate.eu/2010-01-01\" on the <XbrlDeclarationReport> element.",
       "expert_advice": "The namespace is easily dropped when a script or an XML editor rebuilds the envelope. Compare yours with a filing the portal has already accepted."
     },
     "PKG-022": {
       "message": "In FilingIndicators.csv, template {template} is marked '{value}' instead of 'true'.",
-      "explanation": "The EBA accepts 1 instead of true, but the ACPR only accepts true and otherwise rejects the filing (error 808).",
+      "explanation": "The EBA accepts 1 instead of true, but a portal may accept only true: the ACPR rejects any other value (error 808).",
       "recommendation": "Replace '{value}' with 'true' (or 'false'), and use the same form on every line.",
       "expert_advice": "Mixing the two forms makes the file harder to read and to compare from one year to the next."
     },
@@ -461,7 +461,7 @@
       "message": "{count:macOS metadata file ignored|macOS metadata files ignored}: {files}.",
       "explanation": "The archive contains files added automatically by macOS (__MACOSX folder, ._* files, .DS_Store). They are not part of the package: the tool ignores them, and they have no effect on the analysis.",
       "recommendation": "Nothing to do for the analysis. For the filing, prefer an archive built without these files.",
-      "expert_advice": "The regulator's portal has not confirmed whether it accepts these files (question asked to the ACPR). To be safe, rebuild the archive without them before filing."
+      "expert_advice": "It is not confirmed that the authorities' portals accept these files (question asked to the ACPR). To be safe, rebuild the archive without them before filing."
     },
     "PKG-025": {
       "message": "In the archive, {count:path is|paths are} written with \"\\\" instead of \"/\": {files}.",
@@ -561,13 +561,13 @@
     },
     "PKG-026": {
       "message": "File {file} is not analysed.",
-      "explanation": "The EBA accepts this footnotes file and ignores it; the tool does the same. The ACPR does not list it among the files allowed, and its position is not confirmed yet.",
-      "recommendation": "Nothing to do for the analysis. For a filing to the ACPR, remove this file to be safe.",
+      "explanation": "The EBA accepts this footnotes file and ignores it; the tool does the same. An authority may not allow it: the ACPR does not list it among the files allowed, and its position is not confirmed yet.",
+      "recommendation": "Nothing to do for the analysis. If your authority's portal does not list this file among those it allows (the ACPR does not), remove it before filing, to be safe.",
       "expert_advice": "Its content has no effect on the result. If the ACPR confirms that it refuses it, this finding will become blocking."
     },
     "DAT-030": {
       "message": "In {table}, {count:schema column is|schema columns are} missing from the header.",
-      "explanation": "Every column of the table schema must appear in the file header, optional ones included (left empty). This is the reading of the ACPR (note of 27/08/2025, p. 6-7: one column fewer leads to rejection 801) and of the Filing Rules v5.9 (p. 64, rule 2). The EBA (observations of April 2025, p. 26) would accept a file with a column missing: DORA QA follows the ACPR, by project choice.",
+      "explanation": "Every column of the table schema must appear in the file header, optional ones included (left empty). This is the reading of the ACPR (note of 27/08/2025, p. 6-7: one column fewer leads to rejection 801) and of the Filing Rules v5.9 (p. 64, rule 2). The EBA (observations of April 2025, p. 26) would accept a file with a column missing. Choice of the project's experts: DORA QA applies the strictest reading, that of the ACPR.",
       "recommendation": "Add the missing columns to the header, with an empty value in each row when the data is optional.",
       "expert_advice": "Automatic processing of filings by the regulator requires a complete schema, with no gaps. Export the table again from the EBA model rather than adding the columns by hand."
     },
@@ -579,7 +579,7 @@
     },
     "DAT-032": {
       "message": "In {table}, {count:row leaves|rows leave} the mandatory field {column} empty.",
-      "explanation": "This field is mandatory on every row of the table: it is not nullable in the EBA data model, and the taxonomy declares it mandatory. No active EBA rule checks it, but the ACPR rejects a non-nullable field left empty (code v888*_m).",
+      "explanation": "This field is mandatory on every row of the table: it is not nullable in the EBA data model, and the taxonomy declares it mandatory. No active EBA rule checks it, but a portal may reject it: the ACPR rejects a non-nullable field left empty (code v888*_m).",
       "recommendation": "Fill in this field on the rows listed under 'Where'.",
       "expert_advice": "B_04.01.0030 (nature of the entity using the service) conditions B_04.01.0040: without it, nobody can tell whether a branch code is expected. B_07.01.0090 (possibility of reintegrating the service) belongs to the entity's assessment of the service: a value of the list must always be chosen. The other mandatory fields are checked by the EBA conditional rules (DAT-023)."
     },
