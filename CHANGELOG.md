@@ -3,6 +3,28 @@
 Ce fichier suit le principe de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et la numérotation [SemVer](https://semver.org/lang/fr/).
 La section de la version taguée sert de texte à la release GitHub.
 
+<!-- release:1.0.4 -->
+## [1.0.4] — textes européens, mises à jour · European texts, updates
+
+### Français
+
+**Les contrôles, les sévérités et les scores ne changent pas** : un même registre donne les mêmes constats qu'en 1.0.3.
+
+- Textes des constats : ils décrivent le format (xBRL-CSV de l'EBA, enveloppe OneGate) au lieu de parler du « format ACPR ». Le format xBRL-CSV est celui de toutes les autorités européennes ; l'ACPR reste citée quand elle est plus stricte que l'EBA.
+- Correction d'un texte : le destinataire de l'enveloppe OneGate n'est BDF que pour une remise à l'ACPR (ENV-005).
+- `python-multipart` 0.0.37 : lecture des fichiers déposés plus conforme à la norme (RFC 2046).
+- `fastapi` 0.168.4, `vite` 8.4.6 et autres mises à jour mineures ; images Docker de base reconstruites.
+
+### English
+
+**The checks, severities and scores do not change**: the same register gives the same findings as in 1.0.3.
+
+- Finding texts: they describe the format (EBA xBRL-CSV, OneGate envelope) instead of speaking of an "ACPR format". The xBRL-CSV format is the one of every European authority; the ACPR remains cited when it is stricter than the EBA.
+- Text fix: the recipient of the OneGate envelope is BDF only for a filing to the ACPR (ENV-005).
+- `python-multipart` 0.0.37: reading of uploaded files closer to the standard (RFC 2046).
+- `fastapi` 0.168.4, `vite` 8.4.6 and other minor updates; rebuilt Docker base images.
+<!-- /release:1.0.4 -->
+
 <!-- release:1.0.3 -->
 ## [1.0.3] — mises à jour de sécurité · security updates
 
