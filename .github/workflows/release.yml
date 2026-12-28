@@ -37,8 +37,32 @@ env:
   RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (github.event_name == 'workflow_dispatch' && inputs.version != '' && format('v{0}', inputs.version)) || '' }}
 
 jobs:
+  guard:
+    # Publishing the draft created by a manual run creates the tag vX.Y.Z, which runs this
+    # workflow again. The release is then already published (immutable): skip every build
+    # instead of rebuilding nine ZIPs for nothing (and waiting for macOS runners).
+    name: Release already published?
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.check.outputs.published }}
+    steps:
+      - id: check
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # This endpoint only returns published releases (404 for a draft or no release).
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq .draft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then
+            echo "::notice::Release $GITHUB_REF_NAME is already published: nothing to build"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: ZIP ${{ matrix.edition }} ${{ matrix.os }}
+    needs: guard
+    if: needs.guard.outputs.published != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -106,7 +130,8 @@ jobs:
     # Variant for workstations that block unsigned programs: sources + offline wheels,
     # run from VS Code with the official Python 3.13. Smoke-tested like a user would.
     name: ZIP sources windows (VS Code)
-    if: github.event_name != 'pull_request'
+    needs: guard
+    if: needs.guard.outputs.published != 'true' && github.event_name != 'pull_request'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
